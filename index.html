@@ -65,7 +65,24 @@
 .home-feature h2{margin:.65rem 0}
 .home-recent-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
 @media(max-width:760px){.home-editorial .home-feature-grid,.home-recent-grid{grid-template-columns:1fr}.home-editorial .home-feature+.home-feature{border-top:1px solid var(--cream-dk);padding-top:1.3rem}}
-</style><style>@media(min-width:761px){.home-insights-latest-list{grid-template-columns:repeat(3,minmax(0,1fr));gap:1rem}}</style></head>
+</style><style>@media(min-width:761px){.home-insights-latest-list{grid-template-columns:repeat(3,minmax(0,1fr));gap:1rem}}</style><style>
+/* Compact latest panel: preserve all three publication links and titles. */
+.home-insights-latest{padding:.65rem .9rem;margin:.7rem 0 .85rem}
+.home-insights-latest-top{margin-bottom:.45rem;gap:.35rem .7rem}
+.home-insights-latest-top h2{color:#d4e8ef;letter-spacing:.045em}
+.home-insights-latest-top>a{color:#e0f0f5}
+.home-insights-latest-item{gap:.18rem}
+.home-insights-latest-item span{color:#d0e1e9;font-size:.69rem;text-transform:none}
+.home-insights-latest-item strong{line-height:1.27}
+@media(max-width:760px){
+ .home-insights-latest{padding:.65rem .75rem}
+ .home-insights-latest-top{align-items:baseline;flex-wrap:wrap;gap:.25rem .65rem;margin-bottom:.35rem}
+ .home-insights-latest-list{grid-template-columns:1fr;gap:.3rem}
+ .home-insights-latest-item{gap:.12rem;min-height:44px;justify-content:center}
+ .home-insights-latest-item+.home-insights-latest-item{border-left:0;border-top:1px solid rgba(255,255,255,.2);padding:.35rem 0 0}
+ .home-insights-latest-item strong{font-size:1rem;line-height:1.27}
+}
+</style></head>
 <body>
 
   <nav class="nav">
@@ -86,23 +103,23 @@
     <div class="hero-inner">
       <p class="hero-eyebrow">Technology &nbsp;·&nbsp; Organisations &nbsp;·&nbsp; AI</p>
       <h1 class="hero-title">Technology changes what we do.<br><em>And what we imagine possible.</em></h1>
-      <p style="max-width:780px;color:var(--cream);opacity:.85;line-height:1.7;margin:1.3rem 0 1.7rem">Reflections on enterprise technology, AI and human judgment, informed by a career spent working with organisations in change and a curiosity about what comes next.</p>
+      <p style="max-width:780px;color:var(--cream);line-height:1.7;margin:1.3rem 0 1.7rem">Reflections on enterprise technology, AI and human judgment, informed by a career spent working with organisations in change and a curiosity about what comes next.</p>
       <aside class="home-insights-latest" aria-labelledby="home-insights-latest-title">
         <div class="home-insights-latest-top">
           <h2 id="home-insights-latest-title">Latest from Epistamate Insights</h2>
-          <a href="https://epistamate.com/insights/">Explore Epistamate Insights →</a>
+          <a href="https://epistamate.com/insights/" aria-label="Explore all Epistamate Insights">Explore all →</a>
         </div>
         <div class="home-insights-latest-list">
           <a class="home-insights-latest-item" href="https://epistamate.com/insights/articles/industry-insights/telecommunications/">
-            <span>26 November 2026 · Telecommunications</span>
+            <span>26 Nov 2026</span>
             <strong>AI in Telecommunications: Markets, Strategy and Network Evidence</strong>
           </a>
           <a class="home-insights-latest-item" href="https://epistamate.com/insights/articles/industry-insights/automotive/ai-automotive-manufacturing.html">
-            <span>13 November 2026 · Automotive manufacturing</span>
+            <span>13 Nov 2026</span>
             <strong>AI in Automotive Manufacturing: What the Evidence Shows</strong>
           </a>
           <a class="home-insights-latest-item" href="https://epistamate.com/insights/articles/enterprise-ai-strategy-evidence-decisions.html">
-            <span>7 November 2026 · Enterprise AI strategy</span>
+            <span>7 Nov 2026</span>
             <strong>Enterprise AI Strategy: Good Advice, Uneven Evidence, Hard Decisions</strong>
           </a>
         </div>

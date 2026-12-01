@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Read-only verification of personal-site draft; original content stays on its canonical host."""
-import json, re, hashlib, os, urllib.request, urllib.parse, xml.etree.ElementTree as ET
+import json, re, hashlib, os, time, urllib.request, urllib.parse, xml.etree.ElementTree as ET
 from pathlib import Path
 from html.parser import HTMLParser
 from playwright.sync_api import sync_playwright
@@ -18,8 +18,8 @@ QA=ROOT/"qa"; QA.mkdir(exist_ok=True)
 OUT=QA/"screenshots"; OUT.mkdir(exist_ok=True)
 failures=[]; observations=[]; external=set(); local_count=0
 class HTML(HTMLParser):
- def __init__(self,p):
-  super().__init__(convert_charrefs=True);self.ids=set();self.links=[];self.canon=[];self.jsonld=[];self.in_json=False;self.buf="";self.feed(p.read_text(encoding="utf-8"))
+ def __init__(self,p,source=None):
+  super().__init__(convert_charrefs=True);self.ids=set();self.links=[];self.canon=[];self.jsonld=[];self.in_json=False;self.buf="";self.feed(p.read_text(encoding="utf-8") if source is None else source)
  def handle_starttag(self,tag,attrs):
   a=dict(attrs)
   if a.get("id"): self.ids.add(a["id"])
@@ -97,9 +97,41 @@ class Quiet(SimpleHTTPRequestHandler):
  def log_message(self,*a):pass
 server=ThreadingHTTPServer(("127.0.0.1",0),partial(Quiet,directory=str(ROOT)))
 Thread(target=server.serve_forever,daemon=True).start()
-origin="http://127.0.0.1:"+str(server.server_port)
+origin=os.environ.get("PERSONAL_SITE_ORIGIN","http://127.0.0.1:"+str(server.server_port)).rstrip("/")
+public=origin==SITE
+hosted_results=[]
+def public_get(path):
+ req=urllib.request.Request(origin+path,headers={"User-Agent":"Personal website release verification/1.0","Cache-Control":"no-cache"})
+ with urllib.request.urlopen(req,timeout=20) as rr:
+  if rr.status!=200 or urllib.parse.urlsplit(rr.geturl()).netloc!=urllib.parse.urlsplit(origin).netloc:raise RuntimeError("Unexpected response: "+str(rr.status)+" "+rr.geturl())
+  return rr.read()
+if public:
+ # Ensure GitHub Pages serves the merged revision, not a cached previous version.
+ ready=False
+ for attempt in range(24):
+  try:
+   if all(public_get("/"+p)==(ROOT/p).read_bytes() for p in ("research.html","index.html","css/style.css")):ready=True;break
+  except Exception:pass
+  if attempt<23:time.sleep(10)
+ if not ready:raise RuntimeError("Merged personal website content not yet served; no cleanup permitted")
+ for name,d in pages.items():
+  path="/" if name=="index.html" else "/"+name
+  try:
+   body=public_get(path)
+   actual=HTML(ROOT/name,body.decode("utf-8"))
+   ok=actual.canon==d.canon and actual.links==d.links and actual.jsonld==d.jsonld and actual.ids==d.ids
+   row={"path":path,"status":200,"canonical":actual.canon,"matches_release":ok}
+  except Exception as e:row={"path":path,"error":str(e),"matches_release":False}
+  hosted_results.append(row)
+  if not row["matches_release"]:failures.append({"hosted_page":row})
+ for p in ("sitemap.xml","sitemap.txt","robots.txt","images/job-family-report-cover.jpg"):
+  try:ok=public_get("/"+p)==(ROOT/p).read_bytes()
+  except Exception:ok=False
+  hosted_results.append({"path":"/"+p,"matches_release":ok})
+  if not ok:failures.append({"hosted_asset":p})
+
 review=["index.html","about.html","articles.html","research.html","articles/ai-enterprise-organisational-design.html","articles/when-ai-changes-world-around-enterprise.html","articles/unfinished-ai-enterprise.html","articles/ai-assurance-halo-validation-passed.html",SYNDICATED]
-renders=[]; navigation=[]
+renders=[]; navigation=[]; contrast=[]; panel=[]
 with sync_playwright() as pw:
  browser=pw.chromium.launch(headless=True)
  for device,w,h in [("desktop",1440,1000),("mobile",390,844)]:
@@ -114,6 +146,18 @@ with sync_playwright() as pw:
     row={"name":name,"device":device,"status":resp.status,"metrics":data,"page_errors":errors}
     renders.append(row)
     if resp.status!=200 or data["width"]>w+2 or data["images"] or errors:failures.append(row)
+    # Computed-color check for actual dark-surface small text. Conservative
+    # compositing includes the strongest navy hero glow and the panel background.
+    checks=page.evaluate("""()=>{const rgb=s=>s.match(/[\\d.]+/g).map(Number), blend=(fg,bg,a)=>fg.slice(0,3).map((v,i)=>v*a+bg[i]*(1-a)),lum=c=>c.map(v=>v/255).map(v=>v<=.04045?v/12.92:((v+.055)/1.055)**2.4).reduce((s,v,i)=>s+v*[.2126,.7152,.0722][i],0);
+      const selectors=['.hero-eyebrow','.hero-inner>p:not(.hero-eyebrow)','.page-hero p','.page-hero .section-kicker','.home-insights-latest-top h2','.home-insights-latest-top>a','.home-insights-latest-item span','.home-insights-latest-item strong','.footer-sub','.footer-nav a','.footer-copy'];
+      return selectors.flatMap(sel=>[...document.querySelectorAll(sel)].filter(el=>el.getClientRects().length).map(el=>{let s=getComputedStyle(el),fg=rgb(s.color),bg=[15,34,64];if(el.closest('.hero'))bg=blend([26,107,138],bg,.18);if(el.closest('.home-insights-latest'))bg=blend([255,255,255],bg,.06);let opacity=Number(s.opacity)*(fg[3]??1);fg=blend(fg,bg,opacity);const a=lum(fg),b=lum(bg);return {selector:sel,text:el.textContent.trim().slice(0,70),ratio:Math.round((Math.max(a,b)+.05)/(Math.min(a,b)+.05)*100)/100}}))}""")
+    for ck in checks:
+     contrast.append({"name":name,"device":device,**ck})
+     if ck["ratio"]<4.5:failures.append({"contrast":ck,"name":name,"device":device})
+    if name=="index.html":
+     metrics=page.evaluate("""()=>{const p=document.querySelector('.home-insights-latest');return {height:Math.round(p.getBoundingClientRect().height),links:[...p.querySelectorAll('.home-insights-latest-item')].map(a=>({title:a.querySelector('strong').textContent,href:a.href,height:a.getBoundingClientRect().height})),explore:!!p.querySelector('.home-insights-latest-top>a')}}""")
+     panel.append({"device":device,**metrics})
+     if len(metrics["links"])!=3 or not metrics["explore"] or (device=="mobile" and (metrics["height"]>330 or any(x["height"]<44 for x in metrics["links"]))):failures.append({"homepage_panel":metrics,"device":device})
     fname=name.replace("/","-").replace(".html","")
     page.screenshot(path=str(OUT/(fname+"-"+device+".png")),full_page=name in review[:4],animations="disabled",timeout=30000)
     if name in ("index.html","about.html","articles.html"):
@@ -134,7 +178,7 @@ with sync_playwright() as pw:
   ctx.close()
  browser.close()
 server.shutdown()
-result={"html_pages":len(pages),"local_link_checks":local_count,"canonical_sitemap_entries":len(locs),"cross_site_checks":external_results,"renders":renders,"navigation":navigation,"failures":failures,"observations":observations,"preview_origin":"local exact draft checkout; production unchanged"}
+result={"html_pages":len(pages),"local_link_checks":local_count,"canonical_sitemap_entries":len(locs),"cross_site_checks":external_results,"renders":renders,"navigation":navigation,"failures":failures,"observations":observations,"origin":origin,"hosted_checks":hosted_results,"contrast":contrast,"homepage_panel":panel}
 (QA/"results.json").write_text(json.dumps(result,indent=2))
-print(json.dumps({"html_pages":len(pages),"local_link_checks":local_count,"canonical_sitemap_entries":len(locs),"cross_site_checks":external_results,"renders":len(renders),"navigation":navigation,"failures":failures},indent=2))
+print(json.dumps({"html_pages":len(pages),"local_link_checks":local_count,"canonical_sitemap_entries":len(locs),"cross_site_checks":external_results,"renders":len(renders),"navigation":navigation,"hosted_checks":hosted_results,"contrast_checks":len(contrast),"minimum_contrast":min((x["ratio"] for x in contrast),default=None),"homepage_panel":panel,"failures":failures},indent=2))
 raise SystemExit(bool(failures))
