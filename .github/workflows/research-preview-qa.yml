@@ -1,0 +1,30 @@
+name: Personal site draft visual and link review
+on:
+  pull_request:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  preview:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install playwright
+      - run: python -m playwright install --with-deps chromium
+      - run: python scripts/verify_research_preview.py
+      - name: Package the exact static preview
+        if: always()
+        run: |
+          mkdir -p qa
+          zip -q -r qa/personal-site-preview.zip index.html about.html articles.html research.html articles css js images sitemap.xml sitemap.txt robots.txt
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: personal-site-preview-and-review
+          path: qa/

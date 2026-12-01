@@ -16,3 +16,7 @@ https://abhishek-sinha-bgl.github.io/articles/navigating-ai-chaos-cio-approach.h
 https://abhishek-sinha-bgl.github.io/articles/board-high-risk-ai-system.html
 https://abhishek-sinha-bgl.github.io/articles/agentic-ai-accountability.html
 https://abhishek-sinha-bgl.github.io/articles/ai-assurance-halo-validation-passed.html
+https://abhishek-sinha-bgl.github.io/articles/unfinished-ai-enterprise.html
+https://abhishek-sinha-bgl.github.io/articles/when-ai-changes-world-around-enterprise.html
+https://abhishek-sinha-bgl.github.io/articles/ai-enterprise-organisational-design.html
+https://abhishek-sinha-bgl.github.io/research.html
