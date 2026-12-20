@@ -43,7 +43,7 @@
     .home-insights-latest-top{display:flex;justify-content:space-between;align-items:baseline;gap:.8rem 1.5rem;margin-bottom:.7rem}
     .home-insights-latest-top h2{font:500 .75rem/1.4 var(--f-sans);letter-spacing:.065em;text-transform:uppercase;color:#b8d8e5}
     .home-insights-latest-top>a{font:400 .76rem/1.4 var(--f-sans);color:#d9edf4;text-decoration:underline;text-underline-offset:3px;white-space:nowrap}
-    .home-insights-latest-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1.1rem}
+    .home-insights-latest-list{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1.1rem}
     .home-insights-latest-item{min-width:0;display:flex;flex-direction:column;gap:.35rem;line-height:1.32;text-decoration:none}
     .home-insights-latest-item+.home-insights-latest-item{border-left:1px solid rgba(255,255,255,.23);padding-left:1.1rem}
     .home-insights-latest-item span{font:400 .69rem/1.4 var(--f-sans);letter-spacing:.04em;color:#aac6d5;text-transform:uppercase}
@@ -82,7 +82,18 @@
  .home-insights-latest-item+.home-insights-latest-item{border-left:0;border-top:1px solid rgba(255,255,255,.2);padding:.35rem 0 0}
  .home-insights-latest-item strong{font-size:1rem;line-height:1.27}
 }
-</style></head>
+</style><script defer src="js/epistamate-latest.js"></script>
+<style>
+/* Compact personal article discovery; independent of the curated essays. */
+.home-latest-article{padding:clamp(1.1rem,2.4vw,1.65rem) 0;border-bottom:1px solid var(--cream-dk)}
+.home-latest-article .home-research-heading{margin-bottom:.5rem;gap:.35rem 1rem}
+.home-latest-article .latest-article-date{font:400 .8rem/1.4 var(--f-sans);color:var(--ink-mid)}
+.home-latest-article .latest-article-content{max-width:900px;min-width:0;overflow-wrap:anywhere}
+.home-latest-article h3{font:600 clamp(1.3rem,2.3vw,1.65rem)/1.3 var(--f-display);color:var(--navy);margin:0 0 .35rem}
+.home-latest-article .excerpt{line-height:1.55;margin:0 0 .5rem}
+.home-latest-article a:focus-visible{outline:2px solid var(--teal);outline-offset:4px}
+</style>
+</head>
 <body>
 
   <nav class="nav">
@@ -106,23 +117,12 @@
       <p style="max-width:780px;color:var(--cream);line-height:1.7;margin:1.3rem 0 1.7rem">Reflections on enterprise technology, AI and human judgment, informed by a career spent working with organisations in change and a curiosity about what comes next.</p>
       <aside class="home-insights-latest" aria-labelledby="home-insights-latest-title">
         <div class="home-insights-latest-top">
-          <h2 id="home-insights-latest-title">Latest from Epistamate Insights</h2>
-          <a href="https://epistamate.com/insights/" aria-label="Explore all Epistamate Insights">Explore all →</a>
+          <h2 id="home-insights-latest-title">Latest Epistamate research</h2>
+          <a href="https://epistamate.com/insights/research/" aria-label="Explore all Epistamate research">Explore all →</a>
         </div>
-        <div class="home-insights-latest-list">
-          <a class="home-insights-latest-item" href="https://epistamate.com/insights/articles/industry-insights/telecommunications/">
-            <span>26 Nov 2026</span>
-            <strong>AI in Telecommunications: Markets, Strategy and Network Evidence</strong>
-          </a>
-          <a class="home-insights-latest-item" href="https://epistamate.com/insights/articles/industry-insights/automotive/ai-automotive-manufacturing.html">
-            <span>13 Nov 2026</span>
-            <strong>AI in Automotive Manufacturing: What the Evidence Shows</strong>
-          </a>
-          <a class="home-insights-latest-item" href="https://epistamate.com/insights/articles/enterprise-ai-strategy-evidence-decisions.html">
-            <span>7 Nov 2026</span>
-            <strong>Enterprise AI Strategy: Good Advice, Uneven Evidence, Hard Decisions</strong>
-          </a>
-        </div>
+        <div class="home-insights-latest-list" data-epistamate-latest="home"><a class="home-insights-latest-item" href="https://epistamate.com/insights/research/cyber-resilience-beyond-the-large-enterprise/"><span>December 2026</span><strong>Cyber Resilience Beyond the Large Enterprise</strong></a>
+<a class="home-insights-latest-item" href="https://epistamate.com/insights/research/ai-changing-economics-regulatory-compliance/"><span>December 2026</span><strong>AI and the Changing Economics of Regulatory Compliance</strong></a>
+<a class="home-insights-latest-item" href="https://epistamate.com/insights/research/healthcare-indias-public-sector-enterprises/"><span>December 2026</span><strong>Healthcare in India&#x27;s Public Sector Enterprises</strong></a></div>
       </aside>
       <div class="hero-actions">
         <a href="articles.html" class="btn-primary">Read the Articles</a>
@@ -132,6 +132,19 @@
   </header>
 
   <section class="home-research-band" aria-labelledby="home-research-title"><div class="section-inner"><div class="home-research-heading"><h2 id="home-research-title" class="section-kicker">Research publications</h2><a class="btn-text" href="research.html">Research &amp; publications →</a></div><article class="research-feature-card"><a class="research-cover-link" href="https://epistamate.com/insights/research/reimagining-job-roles-and-families/"><img src="images/job-family-report-cover.jpg" width="680" height="896" alt="Cover of Reimagining job roles and families in the AI age" decoding="async"></a><div><span class="section-kicker">Featured research · 1 December 2026</span><h2><a href="https://epistamate.com/insights/research/reimagining-job-roles-and-families/">Reimagining job roles and families in the AI age</a></h2><p class="research-subtitle">Enterprise possibilities, professional capability and the economics of contribution</p><p>When AI changes both the work an enterprise can undertake and the contribution of its professionals, established role families, career paths and reward structures deserve a fresh examination. This report explores those questions through enterprise examples, management research and professional job architecture.</p><a class="btn-text" href="https://epistamate.com/insights/research/reimagining-job-roles-and-families/">Publication and key findings on Epistamate →</a></div></article></div></section>
+  <section class="home-latest-article" aria-labelledby="home-latest-article-title">
+    <div class="section-inner">
+      <div class="home-research-heading">
+        <h2 class="section-kicker" id="home-latest-article-title">Latest Article</h2>
+        <span class="latest-article-date" data-latest-article-date>December 2026</span>
+      </div>
+      <article class="latest-article-content">
+        <h3 data-latest-article-title>Can Smaller Businesses Afford to Keep Pace with AI-Enabled Cyber Threats?</h3>
+        <p class="excerpt" data-latest-article-description>Practical advice for smaller business leaders on using available protection, arranging specialist help and remaining financially resilient against AI-enabled cyber threats.</p>
+        <a class="btn-text" data-latest-article-link href="articles/can-smaller-businesses-afford-to-keep-pace-with-ai-enabled-cyber-threats.html">Read article →</a>
+      </article>
+    </div>
+  </section>
   <section class="featured-section home-editorial">
     <div class="section-inner">
       <div class="section-kicker">Selected essays</div>
@@ -213,5 +226,31 @@
   </footer>
 
   <script src="js/main.js"></script>
+  <script>
+    // The Articles catalogue is ordered newest first. Select only locally hosted
+    // personal articles, not linked institutional research. Retain the static
+    // feature if the catalogue is unavailable or its expected fields are missing.
+    (async function () {
+      const section = document.querySelector('.home-latest-article');
+      try {
+        const response = await fetch('articles.html', {cache: 'no-cache'});
+        if (!response.ok) return;
+        const catalogue = new DOMParser().parseFromString(await response.text(), 'text/html');
+        for (const link of catalogue.querySelectorAll('.articles-inner .article-row > a')) {
+          const href = link.getAttribute('href') || '';
+          if (!/^articles\/[a-z0-9-]+\.html$/.test(href)) continue;
+          const title = link.querySelector('h2')?.textContent.trim();
+          const description = link.querySelector('p')?.textContent.trim();
+          const date = link.querySelector('.meta span')?.textContent.trim();
+          if (!title || !description || !date) continue;
+          section.querySelector('[data-latest-article-title]').textContent = title;
+          section.querySelector('[data-latest-article-description]').textContent = description;
+          section.querySelector('[data-latest-article-date]').textContent = date;
+          section.querySelector('[data-latest-article-link]').setAttribute('href', href);
+          return;
+        }
+      } catch (_) { /* Keep the static, readable article feature. */ }
+    }());
+  </script>
 </body>
 </html>
